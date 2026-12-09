@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PP-OCRv5 · test5.pdf</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #eef1f6;
+    color: #242938;
+}
+header {
+    min-height: 56px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+}
+.brand { font-size: 15px; font-weight: 700; color: #315bd6; }
+.file-name { font-size: 14px; font-weight: 600; }
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #eef3ff;
+    color: #315bd6;
+    font-weight: 600;
+}
+.badge.time { background: #eafaf0; color: #1b8a4b; }
+.badge.gray { background: #f0f2f6; color: #555; }
+.badge.model { background: #f3eeff; color: #7c3aed; }
+.spacer { flex: 1; }
+.toolbar { display: flex; align-items: center; gap: 10px; }
+.back-link { font-size: 13px; color: #315bd6; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+button {
+    border: 1px solid #d7dbe3;
+    border-radius: 7px;
+    background: #fff;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 14px;
+}
+button:hover { background: #f0f3ff; }
+button:disabled { opacity: .4; cursor: default; }
+#pageInfo { font-size: 13px; min-width: 56px; text-align: center; }
+
+main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: calc(100vh - 57px);
+}
+.panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid #e5e7eb;
+    background: #fff;
+}
+.panel:last-child { border-right: none; }
+.panel-head {
+    min-height: 46px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    font-weight: 600;
+}
+.panel-head .right { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #666; }
+.pill-group { display: inline-flex; border: 1px solid #d7dbe3; border-radius: 8px; overflow: hidden; }
+.pill-group button {
+    border: none;
+    border-radius: 0;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    background: #fff;
+}
+.pill-group button.active { background: #315bd6; color: #fff; }
+.scroll-area { flex: 1; overflow: auto; padding: 18px; background: #f1f3f7; }
+.zoomwrap { position: relative; margin: auto; }
+.stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center center;
+    background: #fff;
+    box-shadow: 0 1px 6px #0002;
+}
+.stage img { display: block; width: 100%; height: 100%; }
+.stage.faded img { opacity: .12; }
+.stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.ctrlbar {
+    position: sticky;
+    bottom: 8px;
+    width: max-content;
+    margin: 12px auto 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    background: #fff;
+    border: 1px solid #d7dbe3;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px #0003;
+    z-index: 5;
+}
+.ctrlbar button { padding: 3px 9px; font-size: 14px; line-height: 1; }
+.ctrlbar .zoomlabel {
+    min-width: 48px; text-align: center; font-size: 12px;
+    color: #315bd6; font-weight: 600; cursor: pointer; user-select: none;
+}
+.ctrlbar .sep { width: 1px; height: 18px; background: #e2e5ec; margin: 0 2px; }
+.hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
+.region {
+    fill: rgba(65, 105, 225, 0.04);
+    stroke: rgba(65, 105, 225, 0.22);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+    pointer-events: all;
+    cursor: pointer;
+}
+.ocr-text {
+    fill: #1a1f2b;
+    font-family: -apple-system, Arial, sans-serif;
+    dominant-baseline: alphabetic;
+    pointer-events: none;
+    white-space: pre;
+}
+.region.active, .hit.active {
+    fill: rgba(255, 193, 7, 0.30);
+    stroke: #f59e0b;
+    stroke-width: 2.2;
+}
+.jsonview { display: none; flex: 1; overflow: auto; background: #0f1220; }
+.jsonview pre {
+    margin: 0;
+    padding: 16px;
+    color: #d6e2ff;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+}
+.details {
+    min-height: 56px;
+    padding: 10px 16px;
+    background: #fff;
+    border-top: 1px solid #eee;
+    font-size: 13px;
+}
+.details strong { color: #315bd6; }
+.details small { color: #777; display: block; margin-top: 4px; }
+@media(max-width: 820px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    .panel { height: 78vh; }
+}
+</style>
+</head>
+<body>
+<header>
+    <span class="brand">PP-OCR Viewer</span>
+    <span class="file-name" id="fileName"></span>
+    <span class="badge gray" id="sizeBadge"></span>
+    <span class="badge" id="pagesBadge"></span>
+    <span class="badge model" id="modelBadge"></span>
+    <span class="badge time" id="totalTimeBadge"></span>
+    <span class="spacer"></span>
+    <div class="toolbar">
+        <a class="back-link" href="../index.html">← Tất cả file</a>
+        <button id="prevBtn" onclick="changePage(-1)">←</button>
+        <span id="pageInfo">1 / 1</span>
+        <button id="nextBtn" onclick="changePage(1)">→</button>
+    </div>
+</header>
+
+<main>
+    <section class="panel">
+        <div class="panel-head">
+            <span>Source File</span>
+            <span class="right" id="srcTime"></span>
+        </div>
+        <div class="scroll-area" id="sourceScroll">
+            <div class="zoomwrap" id="sourceWrap">
+                <div class="stage" id="sourceStage">
+                    <img id="sourceImage" alt="source page">
+                    <svg id="sourceSvg"></svg>
+                </div>
+            </div>
+            <div class="ctrlbar">
+                <button onclick="rotateBy(-90)" title="Xoay trái">⟲</button>
+                <div class="sep"></div>
+                <button onclick="zoomBy(1/1.2)" title="Thu nhỏ">−</button>
+                <span class="zoomlabel" onclick="zoomReset()" title="Về 100% + hết xoay">100%</span>
+                <button onclick="zoomBy(1.2)" title="Phóng to">+</button>
+                <div class="sep"></div>
+                <button onclick="rotateBy(90)" title="Xoay phải">⟳</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <span id="modelName">Parsing model</span>
+            <span class="right">
+                <span class="pill-group">
+                    <button id="btnText" class="active" onclick="setView('text')">Text recognition</button>
+                    <button id="btnJson" onclick="setView('json')">JSON</button>
+                </span>
+            </span>
+        </div>
+
+        <div class="scroll-area" id="resultScroll">
+            <div class="zoomwrap" id="resultWrap">
+                <div class="stage faded" id="resultStage">
+                    <img id="resultImage" alt="ocr page">
+                    <svg id="resultSvg"></svg>
+                </div>
+            </div>
+            <div class="ctrlbar">
+                <button onclick="rotateBy(-90)" title="Xoay trái">⟲</button>
+                <div class="sep"></div>
+                <button onclick="zoomBy(1/1.2)" title="Thu nhỏ">−</button>
+                <span class="zoomlabel" onclick="zoomReset()" title="Về 100% + hết xoay">100%</span>
+                <button onclick="zoomBy(1.2)" title="Phóng to">+</button>
+                <div class="sep"></div>
+                <button onclick="rotateBy(90)" title="Xoay phải">⟳</button>
+            </div>
+        </div>
+
+        <div class="jsonview" id="jsonView"><pre id="jsonPre"></pre></div>
+
+        <div class="details" id="details">Di chuột vào vùng text để xem kết quả OCR.</div>
+    </section>
+</main>
+
+<script>
+const FILE = {"file": "test5.pdf", "stem": "test5", "size_kb": 22.35, "num_pages": 1, "regions": 65, "det_model": "PP-OCRv6_medium_det", "rec_model": "PP-OCRv6_medium_rec", "orient": true, "total_time": 13.547, "total_time_label": "13.55 s", "avg_page_label": "13.55 s", "pages": [{"page": 1, "image": "pages/page_001.png", "width": 1228, "height": 1704, "render_time": 0.04, "render_time_label": "40 ms", "ocr_time": 13.547, "ocr_time_label": "13.55 s", "items": [{"id": 0, "text": "AWB No. 200 468 084 5 Page 2", "score": 0.9810439348220825, "polygon": [[815, 2], [1207, 2], [1207, 22], [815, 22]]}, {"id": 1, "text": "Shipper:", "score": 0.99992835521698, "polygon": [[55, 79], [137, 79], [137, 104], [55, 104]]}, {"id": 2, "text": "HAODI", "score": 0.9999067187309265, "polygon": [[55, 116], [110, 116], [110, 138], [55, 138]]}, {"id": 3, "text": "LILIXIA", "score": 0.9997153282165527, "polygon": [[56, 152], [129, 152], [129, 173], [56, 173]]}, {"id": 4, "text": "XIAO JIE JIAO INDUSTRIAL", "score": 0.9997480511665344, "polygon": [[57, 188], [296, 188], [296, 208], [57, 208]]}, {"id": 5, "text": "HU MEN TOWN", "score": 0.9999528527259827, "polygon": [[57, 223], [170, 223], [170, 243], [57, 243]]}, {"id": 6, "text": "COMMERCIAL INVOICE", "score": 0.9998173117637634, "polygon": [[714, 218], [1068, 215], [1069, 249], [714, 252]]}, {"id": 7, "text": "DONGGUAN", "score": 0.9999535083770752, "polygon": [[56, 258], [140, 258], [140, 279], [56, 279]]}, {"id": 8, "text": "DONGGUAN523000", "score": 0.9948015213012695, "polygon": [[57, 294], [198, 294], [198, 314], [57, 314]]}, {"id": 9, "text": "China People's Republic", "score": 0.9999491572380066, "polygon": [[233, 295], [462, 295], [462, 315], [233, 315]]}, {"id": 10, "text": "Phone:076985242380", "score": 0.9999940395355225, "polygon": [[58, 331], [237, 331], [237, 351], [58, 351]]}, {"id": 11, "text": "VAT/GST No:", "score": 0.9844720959663391, "polygon": [[57, 364], [167, 364], [167, 385], [57, 385]]}, {"id": 12, "text": "Ship to:", "score": 0.99974524974823, "polygon": [[56, 400], [125, 400], [125, 421], [56, 421]]}, {"id": 13, "text": "DATE: 2026-12-1", "score": 0.9932397603988647, "polygon": [[639, 419], [788, 419], [788, 439], [639, 439]]}, {"id": 14, "text": "SAMTEC VIETNAM COMPANY LIMITED", "score": 0.9953153729438782, "polygon": [[59, 437], [363, 437], [363, 454], [59, 454]]}, {"id": 15, "text": "FACTORY NO.72, Street NO.11 LONG THANH INDUSTRIAL ZONE", "score": 0.9920567870140076, "polygon": [[60, 472], [558, 472], [558, 489], [60, 489]]}, {"id": 16, "text": "Invoice Number:VN-20261201", "score": 0.9998617172241211, "polygon": [[641, 472], [894, 472], [894, 492], [641, 492]]}, {"id": 17, "text": "AN PHUOC COMMUNE, DONG NAI CITY, VIETNAM", "score": 0.9848930239677429, "polygon": [[60, 506], [502, 506], [502, 526], [60, 526]]}, {"id": 18, "text": "P/O Number:2041134-2/2041360-1", "score": 0.9840040802955627, "polygon": [[640, 524], [932, 524], [932, 545], [640, 545]]}, {"id": 19, "text": "Consigned to:", "score": 0.9998877644538879, "polygon": [[58, 578], [173, 578], [173, 598], [58, 598]]}, {"id": 20, "text": "Airwaybi11 Number:2004680845", "score": 0.9936777353286743, "polygon": [[641, 596], [914, 595], [914, 615], [641, 616]]}, {"id": 21, "text": "SAMTEC VIETNAM COMPANY LIMITED", "score": 0.9897788763046265, "polygon": [[59, 615], [363, 615], [363, 632], [59, 632]]}, {"id": 22, "text": "FACTORY NO.29, Street NO.9-7 LONG THANH INDUSTRIAL ZONE", "score": 0.9980412125587463, "polygon": [[60, 650], [565, 650], [565, 667], [60, 667]]}, {"id": 23, "text": "SOLD TO:SAMTEC, INC.", "score": 0.9932392239570618, "polygon": [[640, 649], [822, 649], [822, 669], [640, 669]]}, {"id": 24, "text": "AN PHUOC COMMUNE, DONG NAI CITY, VIETNAM", "score": 0.9571613073348999, "polygon": [[61, 684], [500, 684], [500, 701], [61, 701]]}, {"id": 25, "text": "520 PARK EAST BOULEVARD,", "score": 0.9907868504524231, "polygon": [[719, 683], [946, 683], [946, 704], [719, 704]]}, {"id": 26, "text": "NEW ALBANY,", "score": 0.9999436736106873, "polygon": [[717, 718], [826, 718], [826, 742], [717, 742]]}, {"id": 27, "text": "Phone: 0613514932", "score": 0.9969446659088135, "polygon": [[58, 756], [229, 756], [229, 776], [58, 776]]}, {"id": 28, "text": "INDIANA, 47150, USA", "score": 0.9612913727760315, "polygon": [[719, 756], [887, 756], [887, 776], [719, 776]]}, {"id": 29, "text": "Unit", "score": 0.9999820590019226, "polygon": [[845, 791], [893, 791], [893, 813], [845, 813]]}, {"id": 30, "text": "NO.", "score": 0.9997656941413879, "polygon": [[77, 802], [111, 802], [111, 826], [77, 826]]}, {"id": 31, "text": "Full Description of Goods", "score": 0.9999566674232483, "polygon": [[204, 805], [448, 805], [448, 822], [204, 822]]}, {"id": 32, "text": "QTY", "score": 0.9999876022338867, "polygon": [[559, 802], [598, 802], [598, 826], [559, 826]]}, {"id": 33, "text": "Country of Origin", "score": 0.9999328851699829, "polygon": [[646, 804], [814, 804], [814, 824], [646, 824]]}, {"id": 34, "text": "Total Value", "score": 0.9999741911888123, "polygon": [[977, 803], [1086, 803], [1086, 823], [977, 823]]}, {"id": 35, "text": "Value", "score": 0.9999472498893738, "polygon": [[841, 814], [897, 814], [897, 836], [841, 836]]}, {"id": 36, "text": "1", "score": 0.9999672174453735, "polygon": [[89, 853], [105, 853], [105, 874], [89, 874]]}, {"id": 37, "text": "TP-07-.VN", "score": 0.9928821921348572, "polygon": [[281, 852], [374, 852], [374, 873], [281, 873]]}, {"id": 38, "text": "50000", "score": 0.9999868273735046, "polygon": [[551, 852], [606, 852], [606, 874], [551, 874]]}, {"id": 39, "text": "China", "score": 0.9999942779541016, "polygon": [[701, 850], [759, 850], [759, 875], [701, 875]]}, {"id": 40, "text": "0.01114", "score": 0.9999973177909851, "polygon": [[833, 852], [907, 852], [907, 873], [833, 873]]}, {"id": 41, "text": "557.0000", "score": 0.9999051094055176, "polygon": [[982, 853], [1066, 853], [1066, 871], [982, 871]]}, {"id": 42, "text": "HTS Description PLASTIC PLUGS/CAPS/LATCH/PAD", "score": 0.9999251961708069, "polygon": [[136, 892], [572, 892], [572, 912], [136, 912]]}, {"id": 43, "text": "2", "score": 0.9999954700469971, "polygon": [[87, 928], [107, 928], [107, 954], [87, 954]]}, {"id": 44, "text": "TP-13-.VN", "score": 0.9984921216964722, "polygon": [[281, 930], [374, 930], [374, 951], [281, 951]]}, {"id": 45, "text": "5000", "score": 0.9999945163726807, "polygon": [[555, 929], [601, 929], [601, 952], [555, 952]]}, {"id": 46, "text": "China", "score": 0.9999912977218628, "polygon": [[701, 929], [795, 929], [795, 954], [701, 954]]}, {"id": 47, "text": "0.0242", "score": 0.999995768070221, "polygon": [[837, 929], [901, 929], [901, 951], [837, 951]]}, {"id": 48, "text": "121.0000", "score": 0.9892090559005737, "polygon": [[985, 928], [1068, 928], [1068, 952], [985, 952]]}, {"id": 49, "text": "HTS Description PLASTIC PLUGS/CAPS/LATCH/PAD", "score": 0.9997503757476807, "polygon": [[136, 970], [572, 969], [572, 990], [136, 991]]}, {"id": 50, "text": "Total Declared Value:", "score": 0.9999535083770752, "polygon": [[663, 1166], [872, 1166], [872, 1187], [663, 1187]]}, {"id": 51, "text": "678.0000", "score": 0.9802990555763245, "polygon": [[984, 1163], [1068, 1163], [1068, 1188], [984, 1188]]}, {"id": 52, "text": "Commodity Code", "score": 0.9998122453689575, "polygon": [[137, 1206], [278, 1206], [278, 1226], [137, 1226]]}, {"id": 53, "text": "Total Pieces: 5", "score": 0.9972667694091797, "polygon": [[822, 1205], [975, 1205], [975, 1225], [822, 1225]]}, {"id": 54, "text": "Total Gross Weight:59.3 kg", "score": 0.9998276829719543, "polygon": [[823, 1245], [1082, 1245], [1082, 1265], [823, 1265]]}, {"id": 55, "text": "Type of Export: Permanent", "score": 0.9997205138206482, "polygon": [[61, 1285], [307, 1285], [307, 1305], [61, 1305]]}, {"id": 56, "text": "Currency Code: USD", "score": 0.9968059062957764, "polygon": [[704, 1283], [891, 1282], [891, 1303], [704, 1304]]}, {"id": 57, "text": "Terms of :", "score": 0.9968517422676086, "polygon": [[60, 1329], [160, 1329], [160, 1350], [60, 1350]]}, {"id": 58, "text": "Incoterm:", "score": 0.9997618198394775, "polygon": [[706, 1331], [793, 1331], [793, 1349], [706, 1349]]}, {"id": 59, "text": "DAP-Delivered at Place", "score": 0.9999500513076782, "polygon": [[858, 1329], [1074, 1329], [1074, 1349], [858, 1349]]}, {"id": 60, "text": "I/We hereby certify that the information of this invoice is true and correct and that the contents of this shipment are as stated above.", "score": 0.9961006045341492, "polygon": [[61, 1376], [1066, 1376], [1066, 1394], [61, 1394]]}, {"id": 61, "text": "COUNTRY OF ORIGINAL: CHINA", "score": 0.9984687566757202, "polygon": [[60, 1407], [339, 1407], [339, 1430], [60, 1430]]}, {"id": 62, "text": "Signature:", "score": 0.9999849200248718, "polygon": [[60, 1444], [167, 1444], [167, 1465], [60, 1465]]}, {"id": 63, "text": "Name of Company: HAODI", "score": 0.9996459484100342, "polygon": [[60, 1483], [298, 1483], [298, 1504], [60, 1504]]}, {"id": 64, "text": "Company Stamp:", "score": 0.9989812970161438, "polygon": [[823, 1483], [969, 1483], [969, 1504], [823, 1504]]}]}]};
+const pages = FILE.pages;
+
+let currentPage = 0;
+let view = 'text';
+let zoom = 1;        // dùng chung cho cả 2 panel
+let rotation = 0;    // độ, bội số của 90
+
+function clampZoom(z) { return Math.min(5, Math.max(0.2, z)); }
+
+function sizeStage(scrollId, wrapId, stageId) {
+    const page = pages[currentPage];
+    const area = document.getElementById(scrollId);
+    const baseW = Math.max(120, area.clientWidth - 36);   // trừ padding
+    const aspect = page.height / page.width;
+    const sW = baseW * zoom;
+    const sH = sW * aspect;
+    const rot = ((rotation % 360) + 360) % 360;
+    const swap = (rot === 90 || rot === 270);
+    const wrap = document.getElementById(wrapId);
+    const stage = document.getElementById(stageId);
+    wrap.style.width = (swap ? sH : sW) + 'px';
+    wrap.style.height = (swap ? sW : sH) + 'px';
+    stage.style.width = sW + 'px';
+    stage.style.height = sH + 'px';
+    stage.style.transform = `translate(-50%,-50%) rotate(${rot}deg)`;
+}
+
+function applyTransform() {
+    sizeStage('sourceScroll', 'sourceWrap', 'sourceStage');
+    sizeStage('resultScroll', 'resultWrap', 'resultStage');
+    document.querySelectorAll('.zoomlabel').forEach(
+        el => el.textContent = Math.round(zoom * 100) + '%');
+}
+
+function zoomBy(f) { zoom = clampZoom(zoom * f); applyTransform(); }
+function zoomReset() { zoom = 1; rotation = 0; applyTransform(); }
+function rotateBy(d) { rotation = (rotation + d) % 360; applyTransform(); }
+
+function escapeHtml(v) {
+    return String(v).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[c]);
+}
+
+function dist(a, b) {
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+
+function polygonPoints(poly) {
+    return poly.map(p => `${p[0]},${p[1]}`).join(' ');
+}
+
+function setActive(id) {
+    document.querySelectorAll('[data-id]').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.id) === id);
+    });
+    if (id === null) return;
+    const item = pages[currentPage].items.find(x => x.id === id);
+    if (!item) return;
+    document.getElementById('details').innerHTML =
+        `<strong>${escapeHtml(item.text)}</strong>` +
+        `<small>Vùng #${item.id + 1} · Độ tin cậy: ${(item.score * 100).toFixed(2)}%</small>`;
+}
+
+function makePolygon(item, className) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    el.setAttribute('points', polygonPoints(item.polygon));
+    el.setAttribute('class', className);
+    el.dataset.id = item.id;
+    el.addEventListener('mouseenter', () => setActive(item.id));
+    el.addEventListener('mouseleave', () => setActive(null));
+    el.addEventListener('click', () => setActive(item.id));
+    return el;
+}
+
+// Đặt text OCR đúng vị trí & kích thước của polygon
+function makeText(item) {
+    const p = item.polygon;
+    if (!p || p.length < 4) return null;
+    const tl = p[0], tr = p[1], br = p[2], bl = p[3];
+    const width = (dist(tl, tr) + dist(bl, br)) / 2;
+    const height = (dist(tl, bl) + dist(tr, br)) / 2;
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    el.setAttribute('x', tl[0]);
+    el.setAttribute('y', tl[1] + height * 0.78);
+    el.setAttribute('class', 'ocr-text');
+    el.setAttribute('font-size', Math.max(height * 0.82, 6));
+    if (width > 2) {
+        el.setAttribute('textLength', width);
+        el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+    el.textContent = item.text;
+    return el;
+}
+
+function renderPage() {
+    const page = pages[currentPage];
+
+    document.getElementById('fileName').textContent = FILE.file;
+    document.getElementById('sizeBadge').textContent = FILE.size_kb.toFixed(2) + ' KB';
+    document.getElementById('pagesBadge').textContent = pages.length + ' trang';
+    document.getElementById('modelBadge').textContent = '🧠 ' + (FILE.det_model || '—');
+    document.getElementById('modelName').textContent =
+        'Model: ' + (FILE.det_model || '—') + ' + ' + (FILE.rec_model || '—') +
+        (FILE.orient ? ' · đã chỉnh hướng' : '');
+    document.getElementById('totalTimeBadge').textContent = '⏱ Tổng OCR: ' + FILE.total_time_label;
+    document.getElementById('pageInfo').textContent = `${currentPage + 1} / ${pages.length}`;
+    document.getElementById('prevBtn').disabled = currentPage === 0;
+    document.getElementById('nextBtn').disabled = currentPage === pages.length - 1;
+    document.getElementById('srcTime').textContent =
+        `Trang ${page.page} · render ${page.render_time_label} · OCR ${page.ocr_time_label}`;
+
+    document.getElementById('sourceImage').src = page.image;
+    document.getElementById('resultImage').src = page.image;
+
+    const vb = `0 0 ${page.width} ${page.height}`;
+    const sSvg = document.getElementById('sourceSvg');
+    const rSvg = document.getElementById('resultSvg');
+    sSvg.setAttribute('viewBox', vb);
+    rSvg.setAttribute('viewBox', vb);
+    sSvg.replaceChildren();
+    rSvg.replaceChildren();
+
+    page.items.forEach(item => {
+        sSvg.appendChild(makePolygon(item, 'hit'));
+        const t = makeText(item);
+        if (t) rSvg.appendChild(t);
+        rSvg.appendChild(makePolygon(item, 'region'));
+    });
+
+    document.getElementById('jsonPre').textContent = JSON.stringify(
+        { page: page.page, render_time: page.render_time, ocr_time: page.ocr_time,
+          regions: page.items.length, items: page.items }, null, 2);
+
+    document.getElementById('details').textContent = 'Di chuột vào vùng text để xem kết quả OCR.';
+
+    zoom = 1; rotation = 0;           // mỗi trang mới trả về vừa khung, hết xoay
+    applyTransform();
+    document.querySelectorAll('.scroll-area').forEach(el => el.scrollTop = 0);
+}
+
+function setView(v) {
+    view = v;
+    document.getElementById('btnText').classList.toggle('active', v === 'text');
+    document.getElementById('btnJson').classList.toggle('active', v === 'json');
+    document.getElementById('resultScroll').style.display = v === 'text' ? '' : 'none';
+    document.getElementById('details').style.display = v === 'text' ? '' : 'none';
+    document.getElementById('jsonView').style.display = v === 'json' ? 'flex' : 'none';
+    if (v === 'text') applyTransform();   // panel vừa hiện lại -> tính lại kích thước
+}
+
+function changePage(d) {
+    const n = currentPage + d;
+    if (n < 0 || n >= pages.length) return;
+    currentPage = n;
+    renderPage();
+}
+
+// Giữ Ctrl/Cmd + lăn chuột để zoom
+['sourceScroll', 'resultScroll'].forEach(id => {
+    document.getElementById(id).addEventListener('wheel', e => {
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
+        }
+    }, { passive: false });
+});
+window.addEventListener('resize', () => { if (view === 'text') applyTransform(); });
+
+if (pages.length > 0) renderPage();
+else document.getElementById('details').textContent = 'Không có trang nào.';
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "file": "test4.pdf",
+  "stem": "test4",
+  "size_kb": 124.12,
+  "num_pages": 3,
+  "regions": 624,
+  "det_model": "PP-OCRv6_medium_det",
+  "rec_model": "PP-OCRv6_medium_rec",
+  "orient": true,
+  "total_time": 81.292,
+  "total_time_label": "1m 21.3s",
+  "avg_page_label": "27.10 s"
+}

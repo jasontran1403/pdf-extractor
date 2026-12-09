@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PP-OCRv5 · Batch Results</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #eef1f6; margin: 0; padding: 40px 20px; color: #242938; }
+.container { max-width: 920px; margin: auto; background: #fff; padding: 28px 32px;
+    border-radius: 14px; box-shadow: 0 2px 14px #0001; }
+h2 { margin: 0 0 4px; }
+.sub { color: #777; font-size: 14px; margin-bottom: 18px; }
+.stats { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+.stat { background: #f3f6ff; border-radius: 10px; padding: 12px 18px; }
+.stat b { display: block; font-size: 22px; color: #315bd6; }
+.stat span { font-size: 12px; color: #666; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 11px 10px; border-bottom: 1px solid #eef0f4; text-align: left; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #8a90a0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.time { color: #1b8a4b; font-weight: 600; }
+td.model { color: #7c3aed; font-size: 12px; white-space: nowrap; }
+a { color: #315bd6; text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+.empty { text-align: center; color: #999; padding: 24px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>PP-OCR — Kết quả xử lý</h2>
+    <div class="sub">Chọn một file để so sánh PDF gốc và kết quả OCR.</div>
+    <div class="stats">
+        <div class="stat"><b>8</b><span>File</span></div>
+        <div class="stat"><b>11</b><span>Trang</span></div>
+        <div class="stat"><b>3m 45.2s</b><span>Tổng thời gian OCR</span></div>
+    </div>
+    <table>
+        <thead><tr>
+            <th>File</th><th>Model</th><th class="num">Trang</th><th class="num">Dung lượng</th>
+            <th class="num">Vùng text</th><th class="num">Thời gian OCR</th><th class="num">TB / trang</th>
+        </tr></thead>
+        <tbody>
+<tr><td><a href="test1/index.html">test1.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">2</td><td class="num">30.37 KB</td><td class="num">152</td><td class="num time">24.80 s</td><td class="num">12.40 s</td></tr>
+<tr><td><a href="test2/index.html">test2.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">1</td><td class="num">29.28 KB</td><td class="num">71</td><td class="num time">13.55 s</td><td class="num">13.55 s</td></tr>
+<tr><td><a href="test3/index.html">test3.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">1</td><td class="num">74.12 KB</td><td class="num">131</td><td class="num time">21.89 s</td><td class="num">21.89 s</td></tr>
+<tr><td><a href="test4/index.html">test4.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">3</td><td class="num">124.12 KB</td><td class="num">624</td><td class="num time">1m 21.3s</td><td class="num">27.10 s</td></tr>
+<tr><td><a href="test5/index.html">test5.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">1</td><td class="num">22.35 KB</td><td class="num">65</td><td class="num time">13.55 s</td><td class="num">13.55 s</td></tr>
+<tr><td><a href="test6/index.html">test6.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">1</td><td class="num">35.35 KB</td><td class="num">82</td><td class="num time">14.60 s</td><td class="num">14.60 s</td></tr>
+<tr><td><a href="test7/index.html">test7.pdf</a></td><td class="model">PP-OCRv6_medium_det · orient</td><td class="num">1</td><td class="num">73.89 KB</td><td class="num">128</td><td class="num time">20.67 s</td><td class="num">20.67 s</td></tr>
+<tr><td><a href="test8/index.html">test8.pdf</a></td><td class="model">PP-OCRv6_medium_det</td><td class="num">1</td><td class="num">676.63 KB</td><td class="num">67</td><td class="num time">34.90 s</td><td class="num">34.90 s</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

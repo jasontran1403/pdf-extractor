@@ -1,0 +1,83 @@
+# PaddleOCR setup guide
+
+## 1. Install Python
+
+Install Python 3.9–3.12 from [python.org](https://www.python.org/downloads/) or your operating system's package manager. Confirm Python and pip are available:
+
+```bash
+python3 --version
+python3 -m pip --version
+```
+
+Use a Python version supported by the PaddlePaddle package available for your platform.
+
+## 2. Create and activate a virtual environment
+
+Run from the project directory:
+
+```bash
+python3 -m venv .venv
+```
+
+Activate it before installing packages:
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Then update pip:
+
+```bash
+python -m pip install --upgrade pip
+```
+
+## 3. Install PaddlePaddle and PaddleOCR
+
+For CPU-only installations:
+
+```bash
+python -m pip install paddlepaddle
+python -m pip install paddleocr
+```
+
+For NVIDIA GPU installations, use the PaddlePaddle installation selector to choose the command matching your operating system, Python version, CUDA, and cuDNN: [PaddlePaddle installation guide](https://www.paddlepaddle.org.cn/install/). Install that GPU build instead of `paddlepaddle`, then install PaddleOCR:
+
+```bash
+python -m pip install paddleocr
+```
+
+Do not install the CPU and GPU PaddlePaddle packages together.
+
+## 4. Install project-specific dependencies
+
+PaddleOCR installs its own required Python packages. The provided project content does not identify any additional imports or dependency manifest, so exact project-specific libraries cannot be determined here. If the project has a `requirements.txt`, install it with:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Otherwise, inspect the project's Python imports and install the corresponding packages as needed.
+
+## 5. Verify
+
+```bash
+python -c "import paddle, paddleocr; print('PaddlePaddle', paddle.__version__); print('PaddleOCR import OK')"
+```
+
+To record the working environment:
+
+```bash
+python -m pip freeze > requirements.txt
+```
+
+Check the installed PaddleOCR *package* version:
+
+```bash
+python -c "from importlib.metadata import version; print('PaddleOCR package:', version('paddleocr'))"
+```
+
+This does **not** verify that PP-OCRv6 is installed or being used. The OCR model is selected separately, and the exact PP-OCRv6 model identifier must be supported by the installed PaddleOCR version. Confirm the model identifier in the official PaddleOCR documentation, configure that model explicitly, and check the model name in your OCR configuration or startup output. Do not treat the package-version output as proof of PP-OCRv6.
